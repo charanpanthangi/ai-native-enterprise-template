@@ -64,6 +64,8 @@ Copier prompts for name, language and containerization; `setup` uses the generat
 | `python3 scripts/test_review_fixes.py` | Risk, approval, hash and egress regression suite |
 | `python3 scripts/test_v4.py` | Inventory and trusted API regression suite |
 | `python3 scripts/test_v5.py` | Semantic triage, provider, pin and diff regression suite |
+| `python3 scripts/test_v6.py` | Lock preparation, setup failure and image verification regression suite |
+| `python3 scripts/verify_image_pins.py` | Verify exact registry manifests and Linux/amd64 pulls (Docker and network required) |
 | `python3 scripts/lock_dependencies.py` | Check committed dependency locks and container pin structure |
 | `./scripts/format-tooling` | Explicit Ruff fix/format for repository tooling (review changes before committing) |
 | `python3 scripts/test_instantiation.py` | Selected local acceptance gates; `--full` installs tools and runs all gates |

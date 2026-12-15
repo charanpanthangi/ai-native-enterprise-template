@@ -45,7 +45,7 @@ jobs:
           /tmp/control-tools/bin/ruff check --config ruff.toml scripts evals
           /tmp/control-tools/bin/ruff format --check --config ruff.toml scripts evals
       - run: python3 scripts/lock_dependencies.py
-      - run: python3 scripts/check_template.py && python3 scripts/test_controls.py && python3 scripts/test_review_fixes.py && python3 scripts/test_v4.py && python3 scripts/test_v5.py && python3 evals/run_all.py
+      - run: python3 scripts/check_template.py && python3 scripts/test_controls.py && python3 scripts/test_review_fixes.py && python3 scripts/test_v4.py && python3 scripts/test_v5.py && python3 scripts/test_v6.py && python3 evals/run_all.py
       - if: github.event_name == 'pull_request'
         run: python3 scripts/check_pr.py
   validation:
@@ -81,6 +81,7 @@ jobs:
         with:
           name: validation-${{ matrix.profile }}
           path: .evidence/
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
   copier:

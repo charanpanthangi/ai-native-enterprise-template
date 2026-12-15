@@ -3,7 +3,10 @@ set -eu
 cd "$(dirname "$0")/.."
 export PATH="$PWD/.venv/bin:$PATH"
 version=$(python3 -c 'import json; print(next(p.split("==", 1)[1] for p in json.load(open(".engineering/tool-versions.json"))["python_common"] if p.startswith("ruff==")))')
-actual=$(python3 -m ruff --version)
+if ! actual=$(python3 -m ruff --version 2>/dev/null); then
+    echo "Ruff $version is required. Install with python3.12 -m pip install --require-hashes --only-binary=:all: -r .engineering/locks/ruff-only.txt in your virtual environment." >&2
+    exit 1
+fi
 if [ "$actual" != "ruff $version" ]; then
     echo "Expected Ruff $version; found $actual" >&2
     exit 1

@@ -14,13 +14,19 @@ jobs:
           persist-credentials: false
       - name: Resolve reviewable dependency lock artifacts
         run: |
-          python3 -m venv /tmp/lock-tools
+          python3.12 -m venv /tmp/lock-tools
           /tmp/lock-tools/bin/pip install uv==0.10.0
-          PATH=/tmp/lock-tools/bin:$PATH python3 scripts/lock_dependencies.py --generate
+          PATH=/tmp/lock-tools/bin:$PATH python3.12 scripts/lock_dependencies.py --generate
+          /tmp/lock-tools/bin/pip install --require-hashes --only-binary=:all: -r .engineering/locks/ruff-only.txt
+          PATH=/tmp/lock-tools/bin:$PATH ./scripts/format-tooling
+          PATH=/tmp/lock-tools/bin:$PATH ./scripts/format-tooling --check
+          git diff --binary -- scripts evals > tooling-format.patch
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: proposed-dependency-locks
           path: |
             .engineering/locks/*.txt
             .engineering/node-tools/package-lock.json
+            tooling-format.patch
+          include-hidden-files: true
           if-no-files-found: error

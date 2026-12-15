@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import platform
 import re
 import subprocess
 import sys
@@ -10,11 +11,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LOCK_DIR = ROOT / ".engineering/locks"
 NODE_DIR = ROOT / ".engineering/node-tools"
+UV_VERSION = "0.10.0"
+LOCK_REFRESH = "python3.12 scripts/lock_dependencies.py --generate"
 
 
 def require_python_lock(path):
     if not path.is_file():
-        raise ValueError(f"Missing resolved dependency lock: {path.name}")
+        raise ValueError(
+            f"Missing resolved dependency lock: {path.name}. "
+            f"Ask the template maintainer to run {LOCK_REFRESH}, review and commit the locks."
+        )
     text = path.read_text()
     # pip --require-hashes enforces complete pins and artifact hashes at installation.
     if not re.search(r"--hash=sha256:[a-f0-9]{64}", text):
@@ -25,7 +31,10 @@ def require_python_lock(path):
 def require_node_lock(folder):
     path = folder / "package-lock.json"
     if not path.is_file():
-        raise ValueError(f"Missing npm lock: {path}")
+        raise ValueError(
+            f"Missing npm lock: {path}. Ask the template maintainer to run "
+            f"{LOCK_REFRESH}, review and commit the locks."
+        )
     package = json.loads((folder / "package.json").read_text())
     lock = json.loads(path.read_text())
     packages = lock.get("packages", {})
@@ -85,10 +94,29 @@ def check_all():
         raise ValueError("Devcontainer base must be digest-pinned")
 
 
+def require_uv_version():
+    """Check the executable on PATH before any lock files are changed."""
+    result = subprocess.run(
+        ["uv", "--version"],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    parts = result.stdout.split()
+    if parts[:2] != ["uv", UV_VERSION]:
+        raise ValueError(
+            f"Lock generation requires uv {UV_VERSION}; found {result.stdout.strip()!r}."
+        )
+
+
 def generate():
     """Resolve in an approved Linux x86_64 Python 3.12 environment; review the diff."""
     if sys.version_info[:2] != (3, 12):
         raise ValueError("Generate locks using Python 3.12 on Linux x86_64")
+    if (platform.system(), platform.machine()) != ("Linux", "x86_64"):
+        raise ValueError("Generate locks on Linux x86_64")
+    require_uv_version()
     for source in sorted(LOCK_DIR.glob("*.in")):
         subprocess.run(
             ["uv", "pip", "compile", str(source), "--python-version", "3.12",
@@ -116,4 +144,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (ValueError, OSError, subprocess.SubprocessError) as exc:
+        raise SystemExit(f"Dependency locks: {exc}") from None

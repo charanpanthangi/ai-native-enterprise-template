@@ -145,6 +145,10 @@ def select_project(args):
     profile = args.profile or config["profile"]
     if profile == "unconfigured":
         raise SystemExit("Select --profile and --name for an unconfigured template")
+    require_python_lock(lock_path(profile, args.core_only, args.copier))
+    if profile in ("javascript", "typescript"):
+        require_node_lock(NODE_DIR)
+        require_node_lock(ROOT if (ROOT / "package.json").is_file() else ROOT / "starters" / profile)
     bootstrap(
         profile,
         args.name or config["project_name"],
@@ -208,4 +212,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as exc:
+        raise SystemExit(f"Setup failed: {exc}") from None
