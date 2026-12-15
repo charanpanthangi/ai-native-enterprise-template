@@ -39,6 +39,7 @@ with tempfile.TemporaryDirectory() as d:
 
         def run(*args, check=True):
             return subprocess.run(args, cwd=q, check=check, timeout=1800)
+
         run("git", "init", "-q")
         run(
             sys.executable,
@@ -75,7 +76,7 @@ with tempfile.TemporaryDirectory() as d:
         for gate in gates:
             flags = ["--template-test"] if A.full else []
             code = run("./scripts/validate", gate, *flags, check=False).returncode
-            report[profile][gate] = "passed" if code == 0 else f'failed ({code})'
+            report[profile][gate] = "passed" if code == 0 else f"failed ({code})"
         if not A.full and profile == "java":
             p = run(
                 "javac",
@@ -86,14 +87,21 @@ with tempfile.TemporaryDirectory() as d:
             )
             report[profile]["jdk_compile"] = "passed" if p.returncode == 0 else "failed"
         assert (q / "Dockerfile").is_file()
-        assert subprocess.check_output(
-            ["git", "status", "--porcelain"],
-            cwd=q,
-            text=True,
-        ).strip() == ""
+        assert (
+            subprocess.check_output(
+                ["git", "status", "--porcelain"],
+                cwd=q,
+                text=True,
+            ).strip()
+            == ""
+        )
         print(profile, report[profile], flush=True)
         if A.report:
             A.report.write_text(json.dumps(report, indent=2) + "\n")
 if any((s != "passed" for p in report.values() for s in p.values())):
     raise SystemExit(1)
-print("Full gate suite passed" if A.full else "Selected local gates passed; remaining gates not executed")
+print(
+    "Full gate suite passed"
+    if A.full
+    else "Selected local gates passed; remaining gates not executed"
+)

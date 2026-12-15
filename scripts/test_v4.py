@@ -47,7 +47,9 @@ class InventoryTests(unittest.TestCase):
             "UserAuthFilter.java",
             "requirements/prod.txt",
         ]
-        fixture = json.loads((ROOT / "evals/fixtures/neutral-starter-risk.json").read_text())
+        fixture = json.loads(
+            (ROOT / "evals/fixtures/neutral-starter-risk.json").read_text()
+        )
         with patch.object(risk_policy, "read_inventory", return_value=fixture):
             for path in paths:
                 with self.subTest(path=path):
@@ -59,15 +61,21 @@ class InventoryTests(unittest.TestCase):
         data = inventory()
         data["categories"]["critical_business_logic"]["globs"] = ["src/orders/**"]
         with patch.object(risk_policy, "read_inventory", return_value=inventory()):
-            self.assertEqual(risk_policy.classify(["src/orders/compute.py"]), "standard")
+            self.assertEqual(
+                risk_policy.classify(["src/orders/compute.py"]), "standard"
+            )
         with patch.object(risk_policy, "read_inventory", return_value=data):
-            self.assertEqual(risk_policy.classify(["src/orders/compute.py"]), "high-risk")
+            self.assertEqual(
+                risk_policy.classify(["src/orders/compute.py"]), "high-risk"
+            )
             self.assertEqual(risk_policy.classify(["src/login.py"]), "high-risk")
             owners = {
                 "engineering_codeowners": ["eng-user"],
                 "security_reviewers": ["sec-user"],
             }
-            self.assertIn("src/orders/** @sec-user", risk_approval.codeowners_text(owners))
+            self.assertIn(
+                "src/orders/** @sec-user", risk_approval.codeowners_text(owners)
+            )
 
     def test_invalid_inventory_rejected(self):
         for invalid in ("../src/**", "/src/**", "src/[ab].py", "src/ /bad"):
@@ -167,13 +175,23 @@ class RemoteGateTests(unittest.TestCase):
             (root / ".github/CODEOWNERS").write_text(
                 risk_approval.codeowners_text(self.config)
             )
-            responses = [json.dumps(self.pr), json.dumps({"permission": permission}), json.dumps(current)]
+            responses = [
+                json.dumps(self.pr),
+                json.dumps({"permission": permission}),
+                json.dumps(current),
+            ]
             with (
                 patch.object(risk_approval, "ROOT", root),
                 patch.object(risk_approval, "require_project_inventory"),
                 patch.object(risk_approval, "gh", side_effect=responses),
-                patch.object(risk_approval, "paginated", side_effect=[self.files, self.reviews, new_reviews]),
-                patch.object(risk_approval.subprocess, "check_output", return_value=self.base),
+                patch.object(
+                    risk_approval,
+                    "paginated",
+                    side_effect=[self.files, self.reviews, new_reviews],
+                ),
+                patch.object(
+                    risk_approval.subprocess, "check_output", return_value=self.base
+                ),
                 patch.object(risk_approval, "post_status") as status,
             ):
                 error = None
@@ -213,7 +231,9 @@ class FullGateTests(unittest.TestCase):
             (engineering / "project-profile.json").write_text('{"profile":"go"}')
             (engineering / "starter-initialized").write_text("go\n")
             (engineering / "quality-policy.json").write_text(
-                json.dumps({"required": list(validate.GATES), "command_timeout_seconds": 5})
+                json.dumps(
+                    {"required": list(validate.GATES), "command_timeout_seconds": 5}
+                )
             )
             commands = [[sys.executable, "-c", "pass"]]
             (engineering / "profiles/go.json").write_text(

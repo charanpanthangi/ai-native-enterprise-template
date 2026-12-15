@@ -33,11 +33,17 @@ def record(
     kind="manual",
     snapshot=None,
 ):
-    if not task.strip() or not summary.strip() or len(task) > 200 or (len(summary) > 2000) or (len(next_step) > 1000):
+    if (
+        not task.strip()
+        or not summary.strip()
+        or len(task) > 200
+        or (len(summary) > 2000)
+        or (len(next_step) > 1000)
+    ):
         raise ValueError("Checkpoint fields must be nonempty, sanitized and bounded")
     now = datetime.datetime.now(datetime.timezone.utc)
     slug = re.sub("[^a-z0-9]+", "-", task.lower()).strip("-")[:40] or "task"
-    id = f'{now:%Y%m%d}-{slug}-{uuid.uuid4().hex[:12]}'
+    id = f"{now:%Y%m%d}-{slug}-{uuid.uuid4().hex[:12]}"
     data = {
         "id": id,
         "date": now.isoformat(),
@@ -45,7 +51,9 @@ def record(
         "summary": summary,
         "next": next_step,
         "pr": pr,
-        "session_hash": hashlib.sha256(session.encode()).hexdigest() if session else None,
+        "session_hash": hashlib.sha256(session.encode()).hexdigest()
+        if session
+        else None,
         "base_commit": head(),
         "kind": kind,
         "snapshot": snapshot,
@@ -72,7 +80,9 @@ def dashboard():
         len({a["session_hash"] for a in rows if a.get("session_hash")}),
     )
     print("Git commits:", git("rev-list", "--count", "HEAD") if head() else 0)
-    print("Counts are observed lower bounds, not productivity metrics. CI evidence remains in CI artifacts.")
+    print(
+        "Counts are observed lower bounds, not productivity metrics. CI evidence remains in CI artifacts."
+    )
     for a in rows:
         print(a["id"], a["task"], a["summary"])
 

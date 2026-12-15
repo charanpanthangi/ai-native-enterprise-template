@@ -23,7 +23,9 @@ def main():
         if run["event"] != "pull_request_review":
             raise ValueError("Unexpected signal event")
         # API association also handles fork signals with empty pull_requests metadata.
-        candidates = paginated(f"repos/{repo}/commits/{run['head_sha']}/pulls?per_page=100")
+        candidates = paginated(
+            f"repos/{repo}/commits/{run['head_sha']}/pulls?per_page=100"
+        )
         numbers = [p["number"] for p in candidates if p["state"] == "open"]
         numbers += [p["number"] for p in run.get("pull_requests", [])]
         if not numbers:
@@ -32,15 +34,17 @@ def main():
         raise ValueError("Unsupported event")
     failed = False
     for number in sorted(set(numbers)):
-        pr = json.loads(gh("api", f'repos/{repo}/pulls/{number}'))
+        pr = json.loads(gh("api", f"repos/{repo}/pulls/{number}"))
         if pr["state"] != "open" or pr["base"]["ref"] != default:
             continue
-        result = subprocess.run([
-            sys.executable,
-            "scripts/risk_approval.py",
-            "--pr",
-            str(number),
-        ])
+        result = subprocess.run(
+            [
+                sys.executable,
+                "scripts/risk_approval.py",
+                "--pr",
+                str(number),
+            ]
+        )
         failed |= result.returncode != 0
     return int(failed)
 

@@ -18,13 +18,19 @@ def bootstrap(profile, name, containerized=False):
     source = ROOT / "starters" / profile
     marker = ROOT / ".engineering/starter-initialized"
     if not marker.exists():
-        files = [(
-            f,
-            ROOT / f.relative_to(source),
-        ) for f in source.rglob("*") if f.is_file() and (containerized or f.name != "Dockerfile")]
+        files = [
+            (
+                f,
+                ROOT / f.relative_to(source),
+            )
+            for f in source.rglob("*")
+            if f.is_file() and (containerized or f.name != "Dockerfile")
+        ]
         collisions = [str(dst) for _, dst in files if dst.exists()]
         if collisions:
-            raise ValueError("Existing files would be overwritten: " + ", ".join(collisions))
+            raise ValueError(
+                "Existing files would be overwritten: " + ", ".join(collisions)
+            )
         for f, dst in files:
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(f, dst)
@@ -33,13 +39,18 @@ def bootstrap(profile, name, containerized=False):
         raise ValueError("Starter marker does not match profile")
     if containerized and (not (ROOT / "Dockerfile").exists()):
         shutil.copy2(source / "Dockerfile", ROOT / "Dockerfile")
-    config_path.write_text(json.dumps(
-        {"profile": profile, "project_name": name, "containerized": containerized},
-        indent=2,
-    ) + "\n")
+    config_path.write_text(
+        json.dumps(
+            {"profile": profile, "project_name": name, "containerized": containerized},
+            indent=2,
+        )
+        + "\n"
+    )
     context = ROOT / "docs/PROJECT_CONTEXT.md"
     if "Current state: unconfigured application profile." in context.read_text():
-        context.write_text(f'# Project context\nReviewed: {datetime.date.today().isoformat()}\nObjective: {name}\nArchitecture: {profile} starter; no business functionality yet.\nConstraints: least privilege and independent review.\nCurrent state: starter generated.\nNext: define requirements and application behavior.\n')
+        context.write_text(
+            f"# Project context\nReviewed: {datetime.date.today().isoformat()}\nObjective: {name}\nArchitecture: {profile} starter; no business functionality yet.\nConstraints: least privilege and independent review.\nCurrent state: starter generated.\nNext: define requirements and application behavior.\n"
+        )
 
 
 if __name__ == "__main__":

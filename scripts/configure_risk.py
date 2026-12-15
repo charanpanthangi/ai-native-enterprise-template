@@ -5,7 +5,11 @@ import json
 from pathlib import Path
 
 from risk_policy import (
-    INVENTORY, ROOT, read_inventory, require_named_reviewer, validate_inventory,
+    INVENTORY,
+    ROOT,
+    read_inventory,
+    require_named_reviewer,
+    validate_inventory,
 )
 
 
@@ -35,8 +39,12 @@ def main():
     if args.template_test:
         print("Synthetic template risk fixture accepted; not production approval.")
     else:
-        print(f"Project risk inventory reviewed; {len(patterns)} project-specific globs")
-        print("Regenerate CODEOWNERS and obtain human approval before committing policy.")
+        print(
+            f"Project risk inventory reviewed; {len(patterns)} project-specific globs"
+        )
+        print(
+            "Regenerate CODEOWNERS and obtain human approval before committing policy."
+        )
 
 
 if __name__ == "__main__":

@@ -54,16 +54,24 @@ with tempfile.TemporaryDirectory() as d:
             "--vcs-ref",
             "v1.0.0",
             "-d",
-            f'profile={profile}',
+            f"profile={profile}",
             "-d",
             "project_name=copy-test",
             str(t),
             str(q),
         )
-        assert json.loads((q / ".engineering/copier-selection.json").read_text())["profile"] == profile
+        assert (
+            json.loads((q / ".engineering/copier-selection.json").read_text())[
+                "profile"
+            ]
+            == profile
+        )
         run(q, "git", "init", "-q")
         run(q, sys.executable, "scripts/bootstrap.py", profile, "--name", "copy-test")
-        assert json.loads((q / ".engineering/project-profile.json").read_text())["profile"] == profile
+        assert (
+            json.loads((q / ".engineering/project-profile.json").read_text())["profile"]
+            == profile
+        )
         assert (q / ".copier-answers.yml").is_file()
         commit(q, "generated")
         (q / "src" / "user-owned.txt").write_text("must survive update\n")
@@ -81,8 +89,13 @@ with tempfile.TemporaryDirectory() as d:
         assert "Template upgrade fixture." in (q / "docs/GOVERNANCE.md").read_text()
         assert (q / "src/user-owned.txt").read_text() == "must survive update\n"
         inventory = json.loads((q / ".engineering/project-risk.json").read_text())
-        assert inventory["categories"]["critical_business_logic"]["globs"] == ["src/orders/**"]
-        assert json.loads((q / ".engineering/project-profile.json").read_text())["profile"] == q.name
+        assert inventory["categories"]["critical_business_logic"]["globs"] == [
+            "src/orders/**"
+        ]
+        assert (
+            json.loads((q / ".engineering/project-profile.json").read_text())["profile"]
+            == q.name
+        )
         run(q, sys.executable, "scripts/check_template.py")
         commit(q, "accept clean upgrade")
     # A competing edit to the same upstream line must surface a real conflict.
@@ -92,15 +105,34 @@ with tempfile.TemporaryDirectory() as d:
     local.write_text(local.read_text().replace(shared, "Local governance decision."))
     commit(q, "local governance decision")
     upstream = t / "docs/GOVERNANCE.md"
-    upstream.write_text(upstream.read_text().replace(shared, "Upstream governance decision."))
+    upstream.write_text(
+        upstream.read_text().replace(shared, "Upstream governance decision.")
+    )
     commit(t, "conflicting upstream upgrade")
     run(t, "git", "tag", "v1.2.0")
     subprocess.run(
-        ["copier", "update", "--defaults", "--conflict", "inline", "--vcs-ref", "v1.2.0"],
-        cwd=q, check=False, timeout=120,
+        [
+            "copier",
+            "update",
+            "--defaults",
+            "--conflict",
+            "inline",
+            "--vcs-ref",
+            "v1.2.0",
+        ],
+        cwd=q,
+        check=False,
+        timeout=120,
     )
-    assert "<<<<<<<" in local.read_text() and "Local governance decision." in local.read_text()
+    assert (
+        "<<<<<<<" in local.read_text()
+        and "Local governance decision." in local.read_text()
+    )
     assert "Upstream governance decision." in local.read_text()
     inventory = json.loads((q / ".engineering/project-risk.json").read_text())
-    assert inventory["categories"]["critical_business_logic"]["globs"] == ["src/orders/**"]
-    print("Five Copier instantiations, tagged updates, preservation and conflict detection checked")
+    assert inventory["categories"]["critical_business_logic"]["globs"] == [
+        "src/orders/**"
+    ]
+    print(
+        "Five Copier instantiations, tagged updates, preservation and conflict detection checked"
+    )

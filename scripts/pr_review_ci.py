@@ -69,12 +69,14 @@ def complete_review_input(files, expected_count):
         if item.get("status") == "renamed" and not previous:
             raise ValueError("Missing previous filename")
         verify_patch(item)
-        payload.append({
-            "file": filename,
-            "previous_file": previous,
-            "status": item.get("status"),
-            "patch": item["patch"],
-        })
+        payload.append(
+            {
+                "file": filename,
+                "previous_file": previous,
+                "status": item.get("status"),
+                "patch": item["patch"],
+            }
+        )
     result = json.dumps(payload, ensure_ascii=False)
     if len(result.encode()) > 100000:
         raise ValueError("Oversized diff; split the pull request")
@@ -88,13 +90,24 @@ def main():
     number = pr["number"]
     head = pr["head"]["sha"]
     base = pr["base"]["sha"]
-    if not re.fullmatch(
-        "[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+",
-        repo,
-    ) or type(number) is not int or (not all((re.fullmatch(
-        "[0-9a-f]{40}",
-        s,
-    ) for s in (head, base)))):
+    if (
+        not re.fullmatch(
+            "[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+",
+            repo,
+        )
+        or type(number) is not int
+        or (
+            not all(
+                (
+                    re.fullmatch(
+                        "[0-9a-f]{40}",
+                        s,
+                    )
+                    for s in (head, base)
+                )
+            )
+        )
+    ):
         raise ValueError("Invalid PR event")
     url = f"{os.environ['GITHUB_SERVER_URL']}/{repo}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
 
@@ -103,52 +116,78 @@ def main():
             "api",
             "--method",
             "POST",
-            f'repos/{repo}/statuses/{head}',
+            f"repos/{repo}/statuses/{head}",
             "-f",
-            f'state={state}',
+            f"state={state}",
             "-f",
             "context=independent-ai-review",
             "-f",
-            f'description={description}',
+            f"description={description}",
             "-f",
-            f'target_url={url}',
+            f"target_url={url}",
         )
+
     status("pending", "Independent review in progress")
     try:
-        current = json.loads(gh("api", f'repos/{repo}/pulls/{number}'))
+        current = json.loads(gh("api", f"repos/{repo}/pulls/{number}"))
         if current["head"]["sha"] != head or current["base"]["sha"] != base:
             raise RuntimeError("PR changed since event")
         # GitHub diff API may truncate large diffs. Require all changed files and patches; binary changes need human review.
-        files = json.loads(gh(
-            "api",
-            "--paginate",
-            "--slurp",
-            f'repos/{repo}/pulls/{number}/files?per_page=100',
-        ))
+        files = json.loads(
+            gh(
+                "api",
+                "--paginate",
+                "--slurp",
+                f"repos/{repo}/pulls/{number}/files?per_page=100",
+            )
+        )
         files = [f for page in files for f in page]
-        if len(files) != current["changed_files"] or any(("patch" not in f for f in files)):
+        if len(files) != current["changed_files"] or any(
+            ("patch" not in f for f in files)
+        ):
             raise RuntimeError("Incomplete diff, independent human review required")
         triage = semantic_triage(current.get("body"))
         reviewed_metadata = (current.get("body"), current.get("labels"))
-        if triage != "high-risk" and classify([p for f in files for p in (
-            f["filename"],
-            f.get("previous_filename"),
-        ) if p]) == "trivial" and "high-risk" not in {x["name"] for x in current.get(
-            "labels",
-            [],
-        )}:
+        if (
+            triage != "high-risk"
+            and classify(
+                [
+                    p
+                    for f in files
+                    for p in (
+                        f["filename"],
+                        f.get("previous_filename"),
+                    )
+                    if p
+                ]
+            )
+            == "trivial"
+            and "high-risk"
+            not in {
+                x["name"]
+                for x in current.get(
+                    "labels",
+                    [],
+                )
+            }
+        ):
             pathlib.Path(".evidence").mkdir(exist_ok=True)
-            pathlib.Path(".evidence/independent-review.json").write_text(json.dumps({
-                "head": head,
-                "review_required": False,
-                "risk": "trivial",
-                "reason": "Documentation-only change; human approval and CI remain required",
-            }) + "\n")
+            pathlib.Path(".evidence/independent-review.json").write_text(
+                json.dumps(
+                    {
+                        "head": head,
+                        "review_required": False,
+                        "risk": "trivial",
+                        "reason": "Documentation-only change; human approval and CI remain required",
+                    }
+                )
+                + "\n"
+            )
             status("success", "Trivial documentation change; AI review not required")
             return 0
         diff = complete_review_input(files, current["changed_files"])
         ok = review(diff, head, pathlib.Path(".evidence/independent-review.json"))
-        current = json.loads(gh("api", f'repos/{repo}/pulls/{number}'))
+        current = json.loads(gh("api", f"repos/{repo}/pulls/{number}"))
         if (
             current["head"]["sha"] != head
             or current["base"]["sha"] != base

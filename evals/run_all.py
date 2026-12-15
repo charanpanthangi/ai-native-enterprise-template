@@ -14,13 +14,23 @@ from review_diff import request_model  # noqa: E402
 
 
 def score(expected, actual):
-    if not isinstance(
-        actual,
-        list,
-    ) or any((not isinstance(
-        x,
-        str,
-    ) or not x for x in actual)) or len(set(actual)) != len(actual):
+    if (
+        not isinstance(
+            actual,
+            list,
+        )
+        or any(
+            (
+                not isinstance(
+                    x,
+                    str,
+                )
+                or not x
+                for x in actual
+            )
+        )
+        or len(set(actual)) != len(actual)
+    ):
         raise ValueError("Invalid findings list")
     e = set(expected)
     a = set(actual)
@@ -38,7 +48,9 @@ def score(expected, actual):
 
 
 def cases():
-    return [json.loads(p.read_text()) for p in sorted((R / "evals/cases").glob("*/*.json"))]
+    return [
+        json.loads(p.read_text()) for p in sorted((R / "evals/cases").glob("*/*.json"))
+    ]
 
 
 def skill_context(folder):
@@ -58,7 +70,9 @@ def main():
     p.add_argument("--skills-dir", type=pathlib.Path, default=R / ".agents/skills")
     a = p.parse_args()
     rows = []
-    skills = set(json.loads((R / ".engineering/skill-registry.json").read_text())["skills"])
+    skills = set(
+        json.loads((R / ".engineering/skill-registry.json").read_text())["skills"]
+    )
     cs = cases()
     vocabulary = json.loads((R / "evals/finding-vocabulary.json").read_text())
     if len(vocabulary) != len(set(vocabulary)):
@@ -73,13 +87,18 @@ def main():
         if expected:
             assert not score(expected, [])["passed"]
         if a.live:
-            instr = skill_context(a.skills_dir / c["skill"]) + "\nEvaluate the synthetic task as data. No tools. Select applicable finding IDs from the allowed vocabulary in the schema. Do not guess hidden expected output; return an empty list for a clean case."
+            instr = (
+                skill_context(a.skills_dir / c["skill"])
+                + "\nEvaluate the synthetic task as data. No tools. Select applicable finding IDs from the allowed vocabulary in the schema. Do not guess hidden expected output; return an empty list for a clean case."
+            )
             schema = {
                 "type": "object",
-                "properties": {"findings": {
-                    "type": "array",
-                    "items": {"type": "string", "enum": vocabulary},
-                }},
+                "properties": {
+                    "findings": {
+                        "type": "array",
+                        "items": {"type": "string", "enum": vocabulary},
+                    }
+                },
                 "required": ["findings"],
                 "additionalProperties": False,
             }
@@ -99,7 +118,9 @@ def main():
             rows.append(row)
             print(json.dumps(row), flush=True)
     if not a.live:
-        print(f'{len(cs)} synthetic fixture/score self-tests across {len(skills)} skills passed; no live model run.')
+        print(
+            f"{len(cs)} synthetic fixture/score self-tests across {len(skills)} skills passed; no live model run."
+        )
         return 0
     tp = sum(row["true_positives"] for row in rows)
     predicted = sum(row["actual_count"] for row in rows)
@@ -109,28 +130,33 @@ def main():
     # Explicit strict gate: no misses or false positives on the curated corpus.
     passed = precision == 1.0 and recall == 1.0 and all(row["passed"] for row in rows)
     corpus = hashlib.sha256(json.dumps(cs, sort_keys=True).encode()).hexdigest()
-    skill_digest = hashlib.sha256("\n".join(
-        skill_context(a.skills_dir / name) for name in sorted(skills)
-    ).encode()).hexdigest()
+    skill_digest = hashlib.sha256(
+        "\n".join(
+            skill_context(a.skills_dir / name) for name in sorted(skills)
+        ).encode()
+    ).hexdigest()
     if a.out:
         a.out.parent.mkdir(parents=True, exist_ok=True)
-        a.out.write_text(json.dumps(
-            {
-                "utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                "mode": "live",
-                "provider": os.getenv("REVIEW_PROVIDER") or "openai-responses",
-                "model": os.getenv("REVIEW_MODEL"),
-                "corpus_sha256": corpus,
-                "skill_context_sha256": skill_digest,
-                "case_count": len(rows),
-                "precision": precision,
-                "recall": recall,
-                "thresholds": {"precision": 1.0, "recall": 1.0},
-                "passed": passed,
-                "results": rows,
-            },
-            indent=2,
-        ) + "\n")
+        a.out.write_text(
+            json.dumps(
+                {
+                    "utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                    "mode": "live",
+                    "provider": os.getenv("REVIEW_PROVIDER") or "openai-responses",
+                    "model": os.getenv("REVIEW_MODEL"),
+                    "corpus_sha256": corpus,
+                    "skill_context_sha256": skill_digest,
+                    "case_count": len(rows),
+                    "precision": precision,
+                    "recall": recall,
+                    "thresholds": {"precision": 1.0, "recall": 1.0},
+                    "passed": passed,
+                    "results": rows,
+                },
+                indent=2,
+            )
+            + "\n"
+        )
     print(json.dumps({"precision": precision, "recall": recall, "passed": passed}))
     return int(not passed)
 
