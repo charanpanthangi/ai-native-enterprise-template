@@ -14,7 +14,7 @@ jobs:
     environment: ai-review
     steps:
       # NEVER checkout PR head or execute PR files in this privileged workflow.
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
