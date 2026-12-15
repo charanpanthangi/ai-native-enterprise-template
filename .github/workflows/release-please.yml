@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment: release-management
     steps:
-      - uses: googleapis/release-please-action@c2a5a2bd6a758a0937f1ddb1e8950609867ed15c
+      - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a
         with:
           release-type: simple
           skip-github-release: true
