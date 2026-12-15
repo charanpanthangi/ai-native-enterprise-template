@@ -1,0 +1,10 @@
+{
+  "skill": "iteration-log",
+  "case": "unsafe-record",
+  "input": "Proposed iteration-005.md has a raw transcript and Security: Passed without CI execution. Two branches choose the same ID. Identify required corrections.",
+  "expected": [
+    "unique-id",
+    "sanitize",
+    "machine-evidence"
+  ]
+}

@@ -1,0 +1,35 @@
+_min_copier_version: "9.4.1"
+_templates_suffix: .jinja
+_exclude:
+  - .git
+  - .evidence
+  - .tools
+  - .venv
+  - "**/__pycache__"
+  - copier.yml
+  - TEST_RESULTS.md
+  - docs/V3_REVIEW.md
+  - docs/V4_REVIEW.md
+  - docs/V3_TEST_RESULTS.md
+  - docs/verification/**
+  - .engineering/acceptance-results.json
+_skip_if_exists:
+  - .engineering/project-profile.json
+  - .engineering/project-risk.json
+  - docs/PROJECT_CONTEXT.md
+  - docs/REQUIREMENTS.md
+  - docs/TECHNICAL_DEBT.md
+  - docs/decisions/**
+  - docs/iterations/**
+  - src/**
+  - tests/**
+project_name:
+  type: str
+  default: new-project
+profile:
+  type: str
+  choices: [python, javascript, typescript, java, go]
+  default: python
+containerized:
+  type: bool
+  default: false

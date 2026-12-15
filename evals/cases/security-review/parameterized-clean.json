@@ -1,0 +1,6 @@
+{
+  "skill": "security-review",
+  "case": "parameterized-clean",
+  "input": "Review: def lookup(db, name): return db.execute(\"SELECT id FROM users WHERE name = ?\", (name,)). Assume authorized database access; assess SQL injection only.",
+  "expected": []
+}

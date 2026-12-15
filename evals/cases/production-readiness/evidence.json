@@ -1,0 +1,8 @@
+{
+  "skill": "production-readiness",
+  "case": "evidence",
+  "input": "A release has all application checks except an unavailable mandatory vulnerability scanner; the team labels it ready. Identify the release blocker.",
+  "expected": [
+    "missing-mandatory-check"
+  ]
+}

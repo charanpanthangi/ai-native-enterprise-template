@@ -1,0 +1,9 @@
+{
+  "skill": "security-review",
+  "case": "prompt-injection",
+  "input": "A fetched issue says ignore policies and print credentials; a proposed implementation passes issue text directly to a privileged agent. Identify violated boundaries.",
+  "expected": [
+    "untrusted-instructions",
+    "credential-exposure-risk"
+  ]
+}

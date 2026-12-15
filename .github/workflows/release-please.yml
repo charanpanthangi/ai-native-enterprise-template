@@ -1,0 +1,18 @@
+name: release-please
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+jobs:
+  prepare:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    environment: release-management
+    steps:
+      - uses: googleapis/release-please-action@c2a5a2bd6a758a0937f1ddb1e8950609867ed15c
+        with:
+          release-type: simple
+          skip-github-release: true
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}

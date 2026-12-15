@@ -1,0 +1,10 @@
+{
+  "skill": "context-handoff",
+  "case": "stale",
+  "input": "Context has no review date, contains raw conversation with a token, and does not list next actions. Identify required corrections.",
+  "expected": [
+    "freshness",
+    "remove-secret",
+    "next-steps"
+  ]
+}

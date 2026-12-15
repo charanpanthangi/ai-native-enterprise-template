@@ -1,0 +1,15 @@
+{
+  "required": [
+    "lint",
+    "format",
+    "typecheck",
+    "test",
+    "coverage",
+    "build",
+    "security",
+    "docs"
+  ],
+  "context_max_bytes": 12000,
+  "context_max_age_days": 45,
+  "command_timeout_seconds": 2400
+}

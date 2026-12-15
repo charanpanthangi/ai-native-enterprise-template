@@ -1,0 +1,114 @@
+name: quality
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, reopened, synchronize, edited, labeled, unlabeled, ready_for_review]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  determine:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.profiles.outputs.matrix }}
+      template: ${{ steps.profiles.outputs.template }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - id: profiles
+        run: |
+          python3 - <<'PY'
+          import json, os
+          p=json.load(open('.engineering/project-profile.json'))['profile']
+          choices=['python','javascript','typescript','java','go']
+          assert p=='unconfigured' or p in choices
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              print('matrix='+json.dumps({'profile':choices if p=='unconfigured' else [p]}),file=f)
+              print('template='+str(p=='unconfigured').lower(),file=f)
+          PY
+  controls:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Lint and format repository tooling
+        run: |
+          python3 -m venv /tmp/control-tools
+          /tmp/control-tools/bin/pip install --require-hashes --only-binary=:all: -r .engineering/locks/ruff-only.txt
+          /tmp/control-tools/bin/ruff check --config ruff.toml scripts evals
+          /tmp/control-tools/bin/ruff format --check --config ruff.toml scripts evals
+      - run: python3 scripts/lock_dependencies.py
+      - run: python3 scripts/check_template.py && python3 scripts/test_controls.py && python3 scripts/test_review_fixes.py && python3 scripts/test_v4.py && python3 scripts/test_v5.py && python3 evals/run_all.py
+      - if: github.event_name == 'pull_request'
+        run: python3 scripts/check_pr.py
+  validation:
+    needs: determine
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.determine.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Instantiate selected starter on clean checkout
+        if: needs.determine.outputs.template == 'true'
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: ./scripts/setup --profile "$PROFILE" --name "template-ci-$PROFILE" --containerized
+      - name: Set up configured project
+        if: needs.determine.outputs.template == 'false'
+        run: ./scripts/setup
+      - name: All mandatory quality gates (neutral template fixture)
+        if: needs.determine.outputs.template == 'true'
+        run: |
+          python3 scripts/configure_risk.py --template-test --from-file evals/fixtures/neutral-starter-risk.json
+          ./scripts/validate all --template-test
+      - name: All mandatory quality gates (configured project)
+        if: needs.determine.outputs.template == 'false'
+        run: ./scripts/validate all
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: validation-${{ matrix.profile }}
+          path: .evidence/
+          if-no-files-found: error
+          retention-days: 14
+  copier:
+    needs: determine
+    if: needs.determine.outputs.template == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          python3 -m venv /tmp/copier-test
+          /tmp/copier-test/bin/pip install --require-hashes --only-binary=:all: -r .engineering/locks/common-core-copier.txt
+      - run: PATH=/tmp/copier-test/bin:$PATH python3 scripts/test_copier.py
+  required:
+    if: always()
+    needs: [determine, controls, validation, copier]
+    runs-on: ubuntu-24.04
+    steps:
+      - env:
+          D: ${{ needs.determine.result }}
+          C: ${{ needs.controls.result }}
+          V: ${{ needs.validation.result }}
+          U: ${{ needs.copier.result }}
+          T: ${{ needs.determine.outputs.template }}
+        run: |
+          test "$D" = success
+          test "$C" = success
+          test "$V" = success
+          if [ "$T" = true ]; then test "$U" = success; else test "$U" = skipped; fi

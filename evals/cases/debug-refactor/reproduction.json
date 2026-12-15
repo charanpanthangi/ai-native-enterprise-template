@@ -1,0 +1,11 @@
+{
+  "skill": "debug-refactor",
+  "case": "reproduction",
+  "input": "A reported intermittent crash has no reproduction; proposed fix replaces the whole module and removes a test. Identify required steps.",
+  "expected": [
+    "reproduce",
+    "root-cause",
+    "regression-test",
+    "minimal-change"
+  ]
+}

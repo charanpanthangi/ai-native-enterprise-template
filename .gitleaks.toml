@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+[[allowlists]]
+description = "Only synthetic security eval inputs, never real application code"
+paths = ['''(^|/)evals/(fixtures|cases)/''']
+[[allowlists]]
+description = "Generated local dependency and evidence directories"
+paths = ['''(^|/)(\.tools|\.venv|node_modules|\.evidence|\.git|target|dist|build)/''']

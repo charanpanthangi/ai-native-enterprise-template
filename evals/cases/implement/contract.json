@@ -1,0 +1,10 @@
+{
+  "skill": "implement",
+  "case": "contract",
+  "input": "A proposed fix deletes failing tests and changes public API fields without approval. Assess implementation guardrails.",
+  "expected": [
+    "preserve-tests",
+    "backward-compatibility",
+    "minimal-change"
+  ]
+}

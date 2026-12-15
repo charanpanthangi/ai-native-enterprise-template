@@ -1,0 +1,11 @@
+{
+  "name": "ai-native-node-tools",
+  "version": "0.1.0",
+  "private": true,
+  "devDependencies": {
+    "typescript": "5.8.3",
+    "eslint": "9.28.0",
+    "prettier": "3.5.3",
+    "@typescript-eslint/parser": "8.34.0"
+  }
+}

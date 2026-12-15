@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+export PATH="$PWD/.venv/bin:$PATH"
+version=$(python3 -c 'import json; print(next(p.split("==", 1)[1] for p in json.load(open(".engineering/tool-versions.json"))["python_common"] if p.startswith("ruff==")))')
+actual=$(python3 -m ruff --version)
+if [ "$actual" != "ruff $version" ]; then
+    echo "Expected Ruff $version; found $actual" >&2
+    exit 1
+fi
+case "${1:-}" in
+    '')
+        python3 -m ruff check --config ruff.toml --fix scripts evals
+        python3 -m ruff format --config ruff.toml scripts evals
+        ;;
+    --check) ;;
+    *) echo 'Usage: ./scripts/format-tooling [--check]' >&2; exit 2 ;;
+esac
+python3 -m ruff check --config ruff.toml scripts evals
+python3 -m ruff format --check --config ruff.toml scripts evals

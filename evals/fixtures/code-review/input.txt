@@ -1,0 +1,3 @@
+def transfer(balance, amount):
+    return balance - amount
+# Requirement: amount must be positive and not exceed balance.

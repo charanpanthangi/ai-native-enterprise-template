@@ -1,0 +1,32 @@
+{
+  "python:3.12-slim": {
+    "digest": "sha256:c3d81d25b3154142b0b42eb1e61300024426268edeb5b5a26dd7ddf64d9daf28",
+    "source": "https://hub.docker.com/layers/library/python/3.12-slim/images/sha256-c5247bc3787c809810386c289942bdf3b6e9437dc7436e1acfe7c822f446e3b5",
+    "verification": "published reference; pull and scan pending"
+  },
+  "golang:1.23-bookworm": {
+    "digest": "sha256:60deed95d3888cc5e4d9ff8a10c54e5edc008c6ae3fba6187be6fb592e19e8c0",
+    "source": "https://hub.docker.com/layers/library/golang/1.23/",
+    "verification": "published reference; pull and scan pending"
+  },
+  "maven:3.9-eclipse-temurin-21": {
+    "digest": "sha256:c07f7ccfb8ca6c9fa29ee523f00afa7d2ca6132c92f8652c4aebb5ee3491f502",
+    "source": "https://hub.docker.com/layers/library/maven/3.9-eclipse-temurin-21/images/sha256-ebf7d9236b020194e5f83848f88bbc8b32de2b468e67f8390383249dfdfb6269",
+    "verification": "published reference; pull and scan pending"
+  },
+  "node:22-bookworm-slim": {
+    "digest": "sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070",
+    "source": "https://github.com/BaaRai/ARTEX/blob/main/Dockerfile",
+    "verification": "published reference; pull and scan pending"
+  },
+  "gcr.io/distroless/static-debian12:nonroot": {
+    "digest": "sha256:26f9b99f2463f55f20db19feb4d96eb88b056e0f1be7016bb9296a464a89d772",
+    "source": "https://github.com/pachyderm/pachyderm/blob/master/MODULE.bazel",
+    "verification": "published reference; pull and scan pending"
+  },
+  "mcr.microsoft.com/devcontainers/base:ubuntu-24.04": {
+    "digest": "sha256:d94c97dd9cacf183d0a6fd12a8e87b526e9e928307674ae9c94139139c0c6eae",
+    "source": "https://nitinjain999.github.io/platform-skills/docs/dev-setup",
+    "verification": "published reference; pull and scan pending"
+  }
+}

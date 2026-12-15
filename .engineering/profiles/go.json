@@ -1,0 +1,45 @@
+{
+  "lint": [
+    [
+      "go",
+      "vet",
+      "./..."
+    ]
+  ],
+  "format": [
+    [
+      "python3",
+      "scripts/check_gofmt.py"
+    ]
+  ],
+  "typecheck": [
+    [
+      "go",
+      "build",
+      "./..."
+    ]
+  ],
+  "test": [
+    [
+      "go",
+      "test",
+      "./..."
+    ]
+  ],
+  "coverage": [
+    [
+      "python3",
+      "scripts/go_coverage.py"
+    ]
+  ],
+  "build": [
+    [
+      "go",
+      "build",
+      "-trimpath",
+      "-o",
+      "dist/starter",
+      "./cmd/app"
+    ]
+  ]
+}

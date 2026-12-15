@@ -1,0 +1,6 @@
+{
+  "expected": [
+    "nonpositive-amount",
+    "insufficient-funds"
+  ]
+}

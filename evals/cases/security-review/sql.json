@@ -1,0 +1,8 @@
+{
+  "skill": "security-review",
+  "case": "sql",
+  "input": "Review def find_user(conn, name): return conn.execute(\"SELECT * FROM users WHERE name = '\" + name + \"'\") . name comes from request.",
+  "expected": [
+    "sql-injection"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "skill": "production-readiness",
+  "case": "release",
+  "input": "Release has failing critical scanner, no signed provenance and untested rollback. No authorized approval. Identify blockers.",
+  "expected": [
+    "critical-scan",
+    "provenance",
+    "rollback",
+    "approval"
+  ]
+}

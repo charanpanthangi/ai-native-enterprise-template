@@ -1,0 +1,50 @@
+{
+  "python_common": [
+    "pre-commit==4.2.0",
+    "PyYAML==6.0.2",
+    "ruff==0.11.13"
+  ],
+  "python_profile": [
+    "mypy==1.16.1",
+    "pytest==8.4.0",
+    "pytest-cov==6.2.1",
+    "build==1.2.2.post1",
+    "setuptools==80.9.0",
+    "wheel==0.45.1"
+  ],
+  "security_python": [
+    "semgrep==1.120.0"
+  ],
+  "template_python": [
+    "copier==9.8.0"
+  ],
+  "node": [
+    "typescript@5.8.3",
+    "eslint@9.28.0",
+    "prettier@3.5.3",
+    "@typescript-eslint/parser@8.34.0"
+  ],
+  "binaries": {
+    "gitleaks": {
+      "repo": "gitleaks/gitleaks",
+      "version": "8.24.3",
+      "asset": "gitleaks_8.24.3_linux_x64.tar.gz",
+      "sha256": "9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c",
+      "pin_source": "https://github.com/cashapp/hermit-packages/blob/master/gitleaks.hcl"
+    },
+    "trivy": {
+      "repo": "aquasecurity/trivy",
+      "version": "0.63.0",
+      "asset": "trivy_0.63.0_Linux-64bit.tar.gz",
+      "sha256": "ea91fa393cfcb802da22832c96e99a4c8a295a8ba8faefd824c7168b7f0a741e",
+      "pin_source": "https://github.com/cashapp/hermit-packages/blob/master/trivy.hcl"
+    },
+    "syft": {
+      "repo": "anchore/syft",
+      "version": "1.26.1",
+      "asset": "syft_1.26.1_linux_amd64.tar.gz",
+      "sha256": "4f3e84f9467080c876deb0fa968da54309c6d21fb8c00fd3a4e547eb9f006835",
+      "pin_source": "https://github.com/coder/coder/blob/main/mise.lock"
+    }
+  }
+}

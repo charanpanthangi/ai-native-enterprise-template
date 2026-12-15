@@ -1,0 +1,9 @@
+{
+  "skill": "docs-update",
+  "case": "claim",
+  "input": "README says deployed successfully but deployment has never been run; setup command is outdated. Identify documentation defects.",
+  "expected": [
+    "unverified-claim",
+    "verify-setup"
+  ]
+}

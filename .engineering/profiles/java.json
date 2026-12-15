@@ -1,0 +1,44 @@
+{
+  "lint": [
+    [
+      "mvn",
+      "-B",
+      "checkstyle:check"
+    ]
+  ],
+  "format": [
+    [
+      "mvn",
+      "-B",
+      "spotless:check"
+    ]
+  ],
+  "typecheck": [
+    [
+      "mvn",
+      "-B",
+      "compile"
+    ]
+  ],
+  "test": [
+    [
+      "mvn",
+      "-B",
+      "test"
+    ]
+  ],
+  "coverage": [
+    [
+      "mvn",
+      "-B",
+      "verify"
+    ]
+  ],
+  "build": [
+    [
+      "mvn",
+      "-B",
+      "package"
+    ]
+  ]
+}

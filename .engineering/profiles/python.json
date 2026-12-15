@@ -1,0 +1,61 @@
+{
+  "lint": [
+    [
+      "python3",
+      "-m",
+      "ruff",
+      "check",
+      "--config",
+      "pyproject.toml",
+      "src",
+      "tests"
+    ]
+  ],
+  "format": [
+    [
+      "python3",
+      "-m",
+      "ruff",
+      "format",
+      "--config",
+      "pyproject.toml",
+      "--check",
+      "src",
+      "tests"
+    ]
+  ],
+  "typecheck": [
+    [
+      "python3",
+      "-m",
+      "mypy",
+      "src"
+    ]
+  ],
+  "test": [
+    [
+      "python3",
+      "-m",
+      "pytest",
+      "-q"
+    ]
+  ],
+  "coverage": [
+    [
+      "python3",
+      "-m",
+      "pytest",
+      "--cov=src",
+      "--cov-fail-under=80"
+    ]
+  ],
+  "build": [
+    [
+      "python3",
+      "-m",
+      "build",
+      "--wheel",
+      "--no-isolation"
+    ]
+  ]
+}

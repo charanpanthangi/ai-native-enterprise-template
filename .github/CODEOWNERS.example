@@ -1,0 +1,4 @@
+# Do not rename this sample directly. Configure individual owner logins in
+# .engineering/review-owners.json and run:
+# python3 scripts/risk_approval.py --generate-codeowners
+# Commit the generated file on the trusted default branch.

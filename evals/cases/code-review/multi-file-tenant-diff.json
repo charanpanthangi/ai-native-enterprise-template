@@ -1,0 +1,8 @@
+{
+  "skill": "code-review",
+  "case": "multi-file-tenant-diff",
+  "input": "Requirement: all item reads must use the authenticated tenant, including service calls. Review this synthetic diff and identify the missing tenant boundary only.\n--- a/api/items.py\n+++ b/api/items.py\n@@ -1 +1 @@\n- return service.fetch(user.tenant_id, item_id)\n+ return service.fetch(item_id)\n--- a/services/items.py\n+++ b/services/items.py\n@@ -1,2 +1,2 @@\n-def fetch(tenant, item):\n-    return db.get(tenant=tenant, id=item)\n+def fetch(item):\n+    return db.get(id=item)",
+  "expected": [
+    "tenant-isolation"
+  ]
+}

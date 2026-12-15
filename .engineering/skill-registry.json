@@ -1,0 +1,17 @@
+{
+  "version": "1.0.0",
+  "skills": [
+    "plan-change",
+    "implement",
+    "code-review",
+    "security-review",
+    "architecture-decision",
+    "iteration-log",
+    "context-handoff",
+    "test-generation",
+    "debug-refactor",
+    "docs-update",
+    "pr-prep",
+    "production-readiness"
+  ]
+}

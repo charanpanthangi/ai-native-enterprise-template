@@ -1,0 +1,39 @@
+repos:
+  - repo: local
+    hooks:
+      - id: tooling-format
+        name: Pinned Ruff lint and format (all profiles)
+        entry: ./scripts/format-tooling --check
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: template-integrity
+        name: Skill adapters and configuration integrity
+        entry: python3 scripts/check_template.py
+        language: system
+        pass_filenames: false
+      - id: config-syntax
+        name: YAML and configuration syntax
+        entry: .venv/bin/python scripts/check_config.py
+        language: system
+        pass_filenames: false
+      - id: context-freshness
+        name: Context freshness
+        entry: python3 scripts/check_docs.py
+        language: system
+        pass_filenames: false
+      - id: format
+        name: Language formatting
+        entry: ./scripts/precommit-profile format
+        language: system
+        pass_filenames: false
+      - id: lint
+        name: Language lint
+        entry: ./scripts/precommit-profile lint
+        language: system
+        pass_filenames: false
+      - id: secrets
+        name: Scan staged changes for secrets
+        entry: .tools/bin/gitleaks git --staged --redact --no-banner
+        language: system
+        pass_filenames: false

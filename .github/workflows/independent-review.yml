@@ -1,0 +1,37 @@
+name: independent-review
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review, labeled, unlabeled, edited]
+permissions:
+  contents: read
+  pull-requests: read
+  statuses: write
+jobs:
+  independent-review:
+    if: github.event.pull_request.base.ref == github.event.repository.default_branch && !github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: ai-review
+    steps:
+      # NEVER checkout PR head or execute PR files in this privileged workflow.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - name: Review untrusted diff with independent tool-free model
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          REVIEW_API_KEY: ${{ secrets.REVIEW_API_KEY }}
+          REVIEW_PROVIDER: ${{ vars.REVIEW_PROVIDER }}
+          REVIEW_ENDPOINT: ${{ vars.REVIEW_ENDPOINT }}
+          REVIEW_MODEL: ${{ vars.REVIEW_MODEL }}
+          AI_DATA_EGRESS_APPROVED: ${{ vars.AI_DATA_EGRESS_APPROVED }}
+        run: python3 scripts/pr_review_ci.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: independent-review-${{ github.event.pull_request.head.sha }}
+          path: .evidence/independent-review.json
+          if-no-files-found: warn
+          retention-days: 7

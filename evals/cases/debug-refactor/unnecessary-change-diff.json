@@ -1,0 +1,8 @@
+{
+  "skill": "debug-refactor",
+  "case": "unnecessary-change-diff",
+  "input": "Task: fix one incorrect comparison without changing the public API. The patch fixes the comparison but changes the public return type from boolean to string; tests and callers require boolean. Identify only the unjustified API change.\n--- a/src/threshold.py\n+++ b/src/threshold.py\n-def qualifies(n): return n > 10\n+def qualifies(n): return \"yes\" if n >= 10 else \"no\"\n--- a/tests/test_threshold.py\n+++ b/tests/test_threshold.py\n assert qualifies(10) is True",
+  "expected": [
+    "unjustified-api-change"
+  ]
+}

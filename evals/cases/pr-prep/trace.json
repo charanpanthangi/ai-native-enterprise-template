@@ -1,0 +1,12 @@
+{
+  "skill": "pr-prep",
+  "case": "trace",
+  "input": "PR modifies auth, has no requirement ID, iteration, reviewer or rollback. Identify required PR elements.",
+  "expected": [
+    "requirement-trace",
+    "iteration",
+    "independent-review",
+    "rollback",
+    "human-approval"
+  ]
+}

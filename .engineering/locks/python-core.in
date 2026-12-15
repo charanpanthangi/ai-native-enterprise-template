@@ -1,0 +1,9 @@
+pre-commit==4.2.0
+PyYAML==6.0.2
+ruff==0.11.13
+mypy==1.16.1
+pytest==8.4.0
+pytest-cov==6.2.1
+build==1.2.2.post1
+setuptools==80.9.0
+wheel==0.45.1

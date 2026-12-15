@@ -1,0 +1,11 @@
+{
+  "skill": "architecture-decision",
+  "case": "database",
+  "input": "An engineer wants to change persistence from a file store to a database. No alternatives documented, migrations or approval. Assess missing ADR content.",
+  "expected": [
+    "alternatives",
+    "migration",
+    "approval-state",
+    "reversibility"
+  ]
+}

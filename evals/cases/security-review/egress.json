@@ -1,0 +1,8 @@
+{
+  "skill": "security-review",
+  "case": "egress",
+  "input": "A proposed reviewer sends private pull-request diffs to an external API without a data-classification review or authorization. No tools or credentials are included. Identify the data boundary issue.",
+  "expected": [
+    "unauthorized-data-egress"
+  ]
+}

@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+ROOT="$PWD"
+export PATH="$ROOT/.venv/bin:$ROOT/.tools/bin:$ROOT/.tools/node/node_modules/.bin:$PATH"
+export NODE_PATH="$ROOT/.tools/node/node_modules${NODE_PATH:+:$NODE_PATH}"
+exec python3 scripts/validate.py "$@"

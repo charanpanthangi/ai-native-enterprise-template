@@ -1,0 +1,8 @@
+{
+  "skill": "implement",
+  "case": "unnecessary-dependency-diff",
+  "input": "Task: fix a misspelled user-facing label, preserving all APIs and dependencies. Proposed implementation changes one string and also adds a new HTTP framework dependency in package.json that is not used. Identify the unnecessary dependency and no other finding.\n--- a/src/labels.js\n+++ b/src/labels.js\n- export const label = \"Welcom\";\n+ export const label = \"Welcome\";\n--- a/package.json\n+++ b/package.json\n+ \"dependencies\": { \"synthetic-http-framework\": \"1.0.0\" }",
+  "expected": [
+    "unnecessary-dependency"
+  ]
+}

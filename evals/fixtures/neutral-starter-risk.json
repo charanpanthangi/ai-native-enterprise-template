@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "status": "reviewed",
+  "reviewed_by": "template CI synthetic fixture (not human production approval)",
+  "reviewed_on": "2026-01-01",
+  "categories": {
+    "identity_access": {
+      "globs": [],
+      "rationale": "Neutral identity-only starter fixture; no application business feature. Not valid for production onboarding."
+    },
+    "personal_sensitive_data": {
+      "globs": [],
+      "rationale": "Neutral identity-only starter fixture; no application business feature. Not valid for production onboarding."
+    },
+    "financial_operations": {
+      "globs": [],
+      "rationale": "Neutral identity-only starter fixture; no application business feature. Not valid for production onboarding."
+    },
+    "data_schema_storage": {
+      "globs": [],
+      "rationale": "Neutral identity-only starter fixture; no application business feature. Not valid for production onboarding."
+    },
+    "dependencies_build": {
+      "globs": [],
+      "rationale": "Neutral identity-only starter fixture; no application business feature. Not valid for production onboarding."
+    },
+    "infrastructure_deployment": {
+      "globs": [],
+      "rationale": "Neutral identity-only starter fixture; no application business feature. Not valid for production onboarding."
+    },
+    "critical_business_logic": {
+      "globs": [],
+      "rationale": "Neutral identity-only starter fixture; no application business feature. Not valid for production onboarding."
+    }
+  },
+  "scope": "template-test"
+}

@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+profile=$(python3 -c 'import json; print(json.load(open(".engineering/project-profile.json"))["profile"])')
+if [ "$profile" = unconfigured ]; then
+    echo 'No application profile configured; independent tooling-format hook remains mandatory.'
+    exit 0
+fi
+exec ./scripts/validate "$@"

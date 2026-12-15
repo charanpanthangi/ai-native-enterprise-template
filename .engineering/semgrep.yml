@@ -1,0 +1,30 @@
+rules:
+  - id: python-shell-true
+    languages: [python]
+    message: Review shell execution with untrusted input.
+    severity: ERROR
+    pattern: subprocess.$F(..., shell=True, ...)
+  - id: javascript-eval
+    languages: [javascript, typescript]
+    message: Avoid eval of untrusted input.
+    severity: ERROR
+    pattern: eval(...)
+  - id: python-sql-concat
+    languages: [python]
+    severity: ERROR
+    message: Use parameter binding rather than concatenated SQL.
+    patterns:
+      - pattern: $DB.execute($A + $B, ...)
+      - metavariable-regex:
+          metavariable: $A
+          regex: '(?i).*select|.*insert|.*update|.*delete'
+  - id: java-runtime-exec
+    languages: [java]
+    severity: ERROR
+    message: Review process execution; never pass untrusted commands.
+    pattern: Runtime.getRuntime().exec(...)
+  - id: go-insecure-tls
+    languages: [go]
+    severity: ERROR
+    message: Do not disable TLS certificate verification.
+    pattern: 'tls.Config{..., InsecureSkipVerify: true, ...}'

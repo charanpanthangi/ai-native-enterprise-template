@@ -1,0 +1,10 @@
+name: review-signal
+on:
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+permissions: {}
+jobs:
+  signal:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo "Review changed; trusted workflow will re-evaluate live API state."

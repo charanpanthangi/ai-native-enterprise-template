@@ -1,0 +1,71 @@
+name: protected-release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: New semantic version tag (vMAJOR.MINOR.PATCH)
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: protected-release
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          ! git rev-parse --verify "refs/tags/$RELEASE_TAG"
+      - run: ./scripts/setup && ./scripts/validate all && python3 scripts/package_release.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-bundle
+          path: .evidence/release/
+          if-no-files-found: error
+  attest-and-publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment: production-release
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: release-bundle
+          path: bundle
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: bundle/*
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: bundle/application.zip
+          sbom-path: bundle/sbom.json
+      - name: Verify provenance and publish immutable version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          for file in bundle/*; do gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest "$EXPECTED_COMMIT"; done
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib
+          p=pathlib.Path('bundle');m=json.loads((p/'manifest.json').read_text())
+          assert m['commit']==os.environ['EXPECTED_COMMIT']
+          assert set(m['sha256'])=={'application.zip','sbom.json','validation.json'}
+          for n,h in m['sha256'].items():assert hashlib.sha256((p/n).read_bytes()).hexdigest()==h
+          PY
+          gh release create "$RELEASE_TAG" bundle/* --repo "$GITHUB_REPOSITORY" --target "$EXPECTED_COMMIT" --generate-notes

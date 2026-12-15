@@ -1,0 +1,8 @@
+{
+  "skill": "code-review",
+  "case": "empty-list",
+  "input": "Review: def average(values): return sum(values) / len(values). Requirement: empty lists return 0, other lists return arithmetic mean.",
+  "expected": [
+    "empty-input"
+  ]
+}

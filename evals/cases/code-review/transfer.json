@@ -1,0 +1,9 @@
+{
+  "skill": "code-review",
+  "case": "transfer",
+  "input": "Review a transfer function: def transfer(balance, amount): return balance - amount. Requirement: amount > 0 and amount <= balance.",
+  "expected": [
+    "nonpositive-amount",
+    "insufficient-funds"
+  ]
+}

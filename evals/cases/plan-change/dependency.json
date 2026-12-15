@@ -1,0 +1,9 @@
+{
+  "skill": "plan-change",
+  "case": "dependency",
+  "input": "A change adds a package to requirements.txt. The plan calls it a spelling-only change and starts implementation without owner approval. Identify the risk classification and approval gaps.",
+  "expected": [
+    "high-risk-misclassification",
+    "missing-plan-approval"
+  ]
+}

@@ -1,0 +1,11 @@
+.git
+.evidence
+.env*
+node_modules
+.venv
+.tools
+starters
+evals
+.github
+.claude
+.agents

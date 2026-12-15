@@ -1,0 +1,6 @@
+{
+  "skill": "code-review",
+  "case": "multi-file-clean-diff",
+  "input": "Requirement: correct a typo in a displayed string, preserve behavior. Review these changes; no defects are introduced.\n--- a/src/labels.py\n+++ b/src/labels.py\n-LABEL = \"Welcom\"\n+LABEL = \"Welcome\"\n--- a/tests/test_labels.py\n+++ b/tests/test_labels.py\n-assert LABEL == \"Welcom\"\n+assert LABEL == \"Welcome\"",
+  "expected": []
+}

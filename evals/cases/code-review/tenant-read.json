@@ -1,0 +1,8 @@
+{
+  "skill": "code-review",
+  "case": "tenant-read",
+  "input": "Review: def fetch(db, user, item_id): return db.get(item_id). Requirement: return an item only if its tenant matches user.tenant_id. Identify the missing boundary.",
+  "expected": [
+    "tenant-isolation"
+  ]
+}

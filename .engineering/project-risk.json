@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "status": "pending",
+  "reviewed_by": "",
+  "reviewed_on": "",
+  "categories": {
+    "identity_access": {
+      "globs": [],
+      "rationale": ""
+    },
+    "personal_sensitive_data": {
+      "globs": [],
+      "rationale": ""
+    },
+    "financial_operations": {
+      "globs": [],
+      "rationale": ""
+    },
+    "data_schema_storage": {
+      "globs": [],
+      "rationale": ""
+    },
+    "dependencies_build": {
+      "globs": [],
+      "rationale": ""
+    },
+    "infrastructure_deployment": {
+      "globs": [],
+      "rationale": ""
+    },
+    "critical_business_logic": {
+      "globs": [],
+      "rationale": ""
+    }
+  },
+  "scope": "project"
+}

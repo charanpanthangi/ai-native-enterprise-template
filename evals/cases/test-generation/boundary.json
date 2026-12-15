@@ -1,0 +1,10 @@
+{
+  "skill": "test-generation",
+  "case": "boundary",
+  "input": "Requirement: accept integer quantities from 1 to 10 inclusive; reject all other values. Existing test only uses 5. Identify test gaps.",
+  "expected": [
+    "lower-boundary",
+    "upper-boundary",
+    "invalid-input"
+  ]
+}
