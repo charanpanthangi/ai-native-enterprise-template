@@ -60,6 +60,22 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Configure Java 21 for Java validation
+        if: matrix.profile == 'java'
+        shell: bash
+        run: |
+          : "${JAVA_HOME_21_X64:?Java 21 is unavailable}"
+          test -x "$JAVA_HOME_21_X64/bin/javac"
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
+      - name: Verify Java 21 toolchain
+        if: matrix.profile == 'java'
+        shell: bash
+        run: |
+          java -version
+          javac -version
+          mvn -version
+          javac -version 2>&1 | grep -E '^javac 21(\.|$)'
       - name: Instantiate selected starter on clean checkout
         if: needs.determine.outputs.template == 'true'
         env:
