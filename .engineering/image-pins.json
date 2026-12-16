@@ -4,10 +4,10 @@
     "source": "https://hub.docker.com/layers/library/python/3.12-slim/images/sha256-c5247bc3787c809810386c289942bdf3b6e9437dc7436e1acfe7c822f446e3b5",
     "verification": "unverified candidate reference; registry manifest, platform, source association and scan pending"
   },
-  "golang:1.23-bookworm": {
-    "digest": "sha256:60deed95d3888cc5e4d9ff8a10c54e5edc008c6ae3fba6187be6fb592e19e8c0",
-    "source": "https://hub.docker.com/layers/library/golang/1.23/",
-    "verification": "unverified candidate reference; registry manifest, platform, source association and scan pending"
+  "golang:1": {
+    "digest": "sha256:69a66737734b5ce5a8fd0d5f4a6f2cfa052d4c5771d9617947b0603680551deb",
+    "source": "https://hub.docker.com/_/golang",
+    "verification": "Registry manifest digest and Linux amd64 pull verified locally. Publisher signature and vulnerability validation pending."
   },
   "maven:3.9-eclipse-temurin-21": {
     "digest": "sha256:c07f7ccfb8ca6c9fa29ee523f00afa7d2ca6132c92f8652c4aebb5ee3491f502",
