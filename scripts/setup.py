@@ -18,7 +18,12 @@ import urllib.request
 from bootstrap import bootstrap
 from configure_risk import configure
 from risk_policy import read_inventory, validate_inventory
-from lock_dependencies import lock_path, require_python_lock, require_node_lock, NODE_DIR
+from lock_dependencies import (
+    lock_path,
+    require_python_lock,
+    require_node_lock,
+    NODE_DIR,
+)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 TOOLS = ROOT / ".tools"
@@ -148,7 +153,9 @@ def select_project(args):
     require_python_lock(lock_path(profile, args.core_only, args.copier))
     if profile in ("javascript", "typescript"):
         require_node_lock(NODE_DIR)
-        require_node_lock(ROOT if (ROOT / "package.json").is_file() else ROOT / "starters" / profile)
+        require_node_lock(
+            ROOT if (ROOT / "package.json").is_file() else ROOT / "starters" / profile
+        )
     bootstrap(
         profile,
         args.name or config["project_name"],
@@ -172,8 +179,17 @@ def install_toolchain(profile, args):
     if not python.exists():
         run(sys.executable, "-m", "venv", str(ROOT / ".venv"))
     locked = require_python_lock(lock_path(profile, args.core_only, args.copier))
-    run(str(python), "-m", "pip", "install", "--disable-pip-version-check",
-        "--require-hashes", "--only-binary=:all:", "-r", str(locked))
+    run(
+        str(python),
+        "-m",
+        "pip",
+        "install",
+        "--disable-pip-version-check",
+        "--require-hashes",
+        "--only-binary=:all:",
+        "-r",
+        str(locked),
+    )
     run(str(python), "-m", "pip", "check")
     if profile in ("javascript", "typescript"):
         require_node_lock(NODE_DIR)
@@ -182,7 +198,15 @@ def install_toolchain(profile, args):
         target.mkdir(parents=True, exist_ok=True)
         for name in ("package.json", "package-lock.json"):
             shutil.copy2(NODE_DIR / name, target / name)
-        run("npm", "ci", "--prefix", str(target), "--ignore-scripts", "--no-audit", "--no-fund")
+        run(
+            "npm",
+            "ci",
+            "--prefix",
+            str(target),
+            "--ignore-scripts",
+            "--no-audit",
+            "--no-fund",
+        )
         run("npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund")
     if profile == "java":
         run("mvn", "-version")
@@ -192,7 +216,9 @@ def install_toolchain(profile, args):
 
 def install_scanners(args):
     if (platform.system(), platform.machine()) != ("Linux", "x86_64"):
-        raise SystemExit("Binary provisioning targets Linux x86_64; use the devcontainer.")
+        raise SystemExit(
+            "Binary provisioning targets Linux x86_64; use the devcontainer."
+        )
     signature = None
     if args.trivy_signature:
         signature = (args.trivy_certificate, args.trivy_signature)
@@ -202,13 +228,17 @@ def install_scanners(args):
 
 def main():
     if sys.version_info[:2] != (3, 12):
-        raise SystemExit("Setup lock target is Python 3.12; use the documented devcontainer")
+        raise SystemExit(
+            "Setup lock target is Python 3.12; use the documented devcontainer"
+        )
     args = parse_args()
     profile = select_project(args)
     install_toolchain(profile, args)
     if not args.core_only:
         install_scanners(args)
-    print("Setup finished. Run ./scripts/validate all; setup is not a validation result.")
+    print(
+        "Setup finished. Run ./scripts/validate all; setup is not a validation result."
+    )
 
 
 if __name__ == "__main__":

@@ -48,10 +48,18 @@ class LockPreparationTests(unittest.TestCase):
         with (
             patch.object(sys, "version_info", (3, 12)),
             patch.object(sys, "argv", ["setup.py", "--profile", "python"]),
-            patch.object(locks, "require_python_lock", side_effect=ValueError("Missing reviewed locks")),
+            patch.object(
+                locks,
+                "require_python_lock",
+                side_effect=ValueError("Missing reviewed locks"),
+            ),
         ):
-            with self.assertRaisesRegex(SystemExit, "Setup failed: Missing reviewed locks"):
-                runpy.run_path(str(locks.ROOT / "scripts/setup.py"), run_name="__main__")
+            with self.assertRaisesRegex(
+                SystemExit, "Setup failed: Missing reviewed locks"
+            ):
+                runpy.run_path(
+                    str(locks.ROOT / "scripts/setup.py"), run_name="__main__"
+                )
 
 
 class ImagePinTests(unittest.TestCase):

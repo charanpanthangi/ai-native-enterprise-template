@@ -14,10 +14,14 @@ p.add_argument("--branch", default="main")
 p.add_argument("--approvals", type=int, default=2)
 p.add_argument("--apply", action="store_true")
 a = p.parse_args()
-if not re.fullmatch(
-    "[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+",
-    a.repo,
-) or not re.fullmatch("[A-Za-z0-9_.-]+", a.branch) or (not 1 <= a.approvals <= 6):
+if (
+    not re.fullmatch(
+        "[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+",
+        a.repo,
+    )
+    or not re.fullmatch("[A-Za-z0-9_.-]+", a.branch)
+    or (not 1 <= a.approvals <= 6)
+):
     p.error("Invalid repository, branch or approval count")
 policy = {
     "required_status_checks": {
@@ -48,8 +52,10 @@ if a.apply:
     owners = json.loads((ROOT / ".engineering/review-owners.json").read_text())
     codeowners = ROOT / ".github/CODEOWNERS"
     if not codeowners.is_file() or codeowners.read_text() != codeowners_text(owners):
-        raise ValueError("Configure owners and regenerate trusted CODEOWNERS before activation")
-    endpoint = f'repos/{a.repo}/branches/{a.branch}/protection'
+        raise ValueError(
+            "Configure owners and regenerate trusted CODEOWNERS before activation"
+        )
+    endpoint = f"repos/{a.repo}/branches/{a.branch}/protection"
     subprocess.run(
         ["gh", "api", "--method", "PUT", endpoint, "--input", "-"],
         input=json.dumps(policy),
@@ -60,4 +66,6 @@ if a.apply:
         ["gh", "api", "--method", "POST", endpoint + "/required_signatures"],
         check=True,
     )
-    print("Protection requested. Verify rules, actual CODEOWNERS, environments and trusted required workflows in GitHub.")
+    print(
+        "Protection requested. Verify rules, actual CODEOWNERS, environments and trusted required workflows in GitHub."
+    )

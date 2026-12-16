@@ -23,11 +23,23 @@ def check(event):
     head = pr["head"]["sha"]
     if not all((re.fullmatch("[0-9a-f]{40}", s) for s in (base, head))):
         raise ValueError("Invalid commit metadata")
-    paths = subprocess.check_output(
-        ["git", "diff", "--no-renames", "--name-only", "-z", f'{base}...{head}', "--"],
-        cwd=R,
-        text=True,
-    ).rstrip("\x00").split("\x00")
+    paths = (
+        subprocess.check_output(
+            [
+                "git",
+                "diff",
+                "--no-renames",
+                "--name-only",
+                "-z",
+                f"{base}...{head}",
+                "--",
+            ],
+            cwd=R,
+            text=True,
+        )
+        .rstrip("\x00")
+        .split("\x00")
+    )
     material = [p for p in paths if p and not p.startswith("docs/iterations/")]
     if not material:
         raise ValueError("PR has no material change")
@@ -46,21 +58,35 @@ def check(event):
         ids = set(re.findall("\\bREQ-[A-Za-z0-9-]+\\b", body))
         if not ids:
             raise ValueError("PR must cite a requirement identifier (REQ-...)")
-        requirements = git("show", f'{head}:docs/REQUIREMENTS.md')
+        requirements = git("show", f"{head}:docs/REQUIREMENTS.md")
         if not ids <= set(re.findall("\\bREQ-[A-Za-z0-9-]+\\b", requirements)):
             raise ValueError("PR requirement ID missing from requirements register")
-        candidates = [p for p in paths if re.fullmatch(
-            "docs/iterations/[a-z0-9-]+\\.json",
-            p,
-        )]
+        candidates = [
+            p
+            for p in paths
+            if re.fullmatch(
+                "docs/iterations/[a-z0-9-]+\\.json",
+                p,
+            )
+        ]
         if not candidates:
             raise ValueError("Material PR must add a sanitized iteration record")
         # Inspect exact head commit, not potentially modified worktree.
-        if not any((json.loads(git(
-            "show",
-            f'{head}:{p}',
-        )).get("kind") == "manual" for p in candidates)):
-            raise ValueError("Automatic hook alone is insufficient: record sanitized task summary")
+        if not any(
+            (
+                json.loads(
+                    git(
+                        "show",
+                        f"{head}:{p}",
+                    )
+                ).get("kind")
+                == "manual"
+                for p in candidates
+            )
+        ):
+            raise ValueError(
+                "Automatic hook alone is insufficient: record sanitized task summary"
+            )
     print(
         "Risk:",
         risk,

@@ -21,7 +21,11 @@ assert {p.name for p in (R / ".agents/skills").iterdir() if p.is_dir()} == set(r
 for s in registry:
     p = R / ".agents/skills" / s / "SKILL.md"
     text = p.read_text()
-    assert text.startswith("---\n") and f'name: {s}\n' in text and ("## Guardrails" in text)
+    assert (
+        text.startswith("---\n")
+        and f"name: {s}\n" in text
+        and ("## Guardrails" in text)
+    )
     assert (p.parent / "references/checklist.md").is_file()
     assert (p.parent / "assets/report-template.md").is_file()
 policy = load(".engineering/quality-policy.json")
@@ -36,22 +40,45 @@ assert policy["required"] == [
     "security",
     "docs",
 ]
-assert 1 <= policy["context_max_age_days"] <= 90 and 0 < policy["context_max_bytes"] <= 20000
+assert (
+    1 <= policy["context_max_age_days"] <= 90
+    and 0 < policy["context_max_bytes"] <= 20000
+)
 profiles = {"python", "javascript", "typescript", "java", "go"}
 assert {p.stem for p in (R / ".engineering/profiles").glob("*.json")} == profiles
 for name in profiles:
-    o = load(f'.engineering/profiles/{name}.json')
+    o = load(f".engineering/profiles/{name}.json")
     assert set(o) == required
-    assert all((isinstance(
-        cmds,
-        list,
-    ) and cmds and all((isinstance(
-        c,
-        list,
-    ) and c and all((isinstance(
-        x,
-        str,
-    ) and x for x in c)) for c in cmds)) for cmds in o.values()))
+    assert all(
+        (
+            isinstance(
+                cmds,
+                list,
+            )
+            and cmds
+            and all(
+                (
+                    isinstance(
+                        c,
+                        list,
+                    )
+                    and c
+                    and all(
+                        (
+                            isinstance(
+                                x,
+                                str,
+                            )
+                            and x
+                            for x in c
+                        )
+                    )
+                    for c in cmds
+                )
+            )
+            for cmds in o.values()
+        )
+    )
     assert (R / "starters" / name / "Dockerfile").is_file()
 for spec in load(".engineering/tool-versions.json")["binaries"].values():
     assert re.fullmatch(

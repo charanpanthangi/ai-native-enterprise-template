@@ -31,14 +31,18 @@ def checkpoint(payload):
         cwd=R,
     )
     h = hashlib.sha256(raw + (head() or "").encode())
-    for path in sorted(set(subprocess.check_output(
-        ["git", "ls-files", "-co", "--exclude-standard", "-z"],
-        cwd=R,
-    ).split(b'\x00'))):
-        if not path or path.startswith(b'docs/iterations/'):
+    for path in sorted(
+        set(
+            subprocess.check_output(
+                ["git", "ls-files", "-co", "--exclude-standard", "-z"],
+                cwd=R,
+            ).split(b"\x00")
+        )
+    ):
+        if not path or path.startswith(b"docs/iterations/"):
             continue
         f = R / os.fsdecode(path)
-        h.update(path + b'\x00')
+        h.update(path + b"\x00")
         if f.is_symlink():
             h.update(os.fsencode(os.readlink(f)))
         elif f.is_file():
@@ -55,7 +59,12 @@ def checkpoint(payload):
         return None
     if not baseline.is_file() and (not raw):
         return None
-    if any((x.get("snapshot") == snapshot and x.get("session_hash") == session_hash for x in records())):
+    if any(
+        (
+            x.get("snapshot") == snapshot and x.get("session_hash") == session_hash
+            for x in records()
+        )
+    ):
         return None
     return record(
         "agent-checkpoint",

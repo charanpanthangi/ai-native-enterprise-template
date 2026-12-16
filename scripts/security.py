@@ -18,14 +18,18 @@ excludes = [
     "evals/fixtures",
     ".claude/skills",
 ]
-scan_paths = [p for p in (
-    "src",
-    "tests",
-    "cmd",
-    "scripts",
-    "infrastructure",
-    "config",
-) if (R / p).is_dir()]
+scan_paths = [
+    p
+    for p in (
+        "src",
+        "tests",
+        "cmd",
+        "scripts",
+        "infrastructure",
+        "config",
+    )
+    if (R / p).is_dir()
+]
 commands = [
     [
         "gitleaks",
@@ -107,7 +111,7 @@ for cmd in commands:
     try:
         failed |= subprocess.run(cmd, cwd=R, timeout=900, check=False).returncode != 0
     except (OSError, subprocess.TimeoutExpired) as exc:
-        print(f'{cmd[0]} failed: {exc}', file=sys.stderr)
+        print(f"{cmd[0]} failed: {exc}", file=sys.stderr)
         failed = True
 try:
     sbom = json.loads((OUT / "sbom.json").read_text())

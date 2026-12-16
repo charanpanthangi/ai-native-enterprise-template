@@ -24,7 +24,6 @@ class BaselineCase(unittest.TestCase):
 
 
 class RiskCases(BaselineCase):
-
     def test_reported_high_risk_paths(self):
         paths = [
             "src/login.py",
@@ -64,7 +63,6 @@ class RiskCases(BaselineCase):
 
 
 class ApprovalCases(BaselineCase):
-
     def setUp(self):
         super().setUp()
         self.head = "a" * 40
@@ -113,9 +111,12 @@ class ApprovalCases(BaselineCase):
             [{**self.approval, "commit_id": "b" * 40}],
             [{**self.approval, "user": {"login": "eng-user", "type": "User"}}],
         ):
-            with self.subTest(reviews=reviews), self.assertRaisesRegex(
-                ValueError,
-                "security CODEOWNER",
+            with (
+                self.subTest(reviews=reviews),
+                self.assertRaisesRegex(
+                    ValueError,
+                    "security CODEOWNER",
+                ),
             ):
                 self.evaluate(reviews)
 
@@ -145,17 +146,23 @@ class ApprovalCases(BaselineCase):
             self.evaluate([self.approval])
         self.pr["user"]["login"] = "author-user"
         with self.assertRaises(ValueError):
-            self.evaluate([{
-                **self.approval,
-                "user": {"login": "sec-user", "type": "Bot"},
-            }])
+            self.evaluate(
+                [
+                    {
+                        **self.approval,
+                        "user": {"login": "sec-user", "type": "Bot"},
+                    }
+                ]
+            )
 
     def test_rename_and_missing_metadata(self):
-        self.files = [{
-            "filename": "docs/README.md",
-            "previous_filename": "src/login.py",
-            "status": "renamed",
-        }]
+        self.files = [
+            {
+                "filename": "docs/README.md",
+                "previous_filename": "src/login.py",
+                "status": "renamed",
+            }
+        ]
         self.assertEqual(self.evaluate([self.approval])[0], "high-risk")
         self.files[0].pop("previous_filename")
         with self.assertRaisesRegex(ValueError, "rename"):
@@ -182,36 +189,40 @@ class ApprovalCases(BaselineCase):
 
 
 class ProvenanceCases(unittest.TestCase):
-
     def test_pin_is_checked_before_extraction(self):
-        payload = b'synthetic archive bytes'
+        payload = b"synthetic archive bytes"
         spec = {"asset": "test.tar.gz", "sha256": hashlib.sha256(payload).hexdigest()}
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
             file = root / spec["asset"]
             file.write_bytes(payload)
             self.assertEqual(setup.verified_archive("test", spec, root), payload)
-            file.write_bytes(b'tampered')
+            file.write_bytes(b"tampered")
             with self.assertRaisesRegex(RuntimeError, "committed SHA-256"):
                 setup.verified_archive("test", spec, root)
             with self.assertRaisesRegex(RuntimeError, "missing"):
                 setup.verified_archive("test", {**spec, "sha256": ""}, root)
 
     def test_all_pins_are_present(self):
-        specs = json.loads((risk_policy.ROOT / ".engineering/tool-versions.json").read_text())["binaries"]
+        specs = json.loads(
+            (risk_policy.ROOT / ".engineering/tool-versions.json").read_text()
+        )["binaries"]
         for spec in specs.values():
             self.assertRegex(spec["sha256"], "^[0-9a-f]{64}$")
             self.assertTrue(spec["pin_source"].startswith("https://"))
 
     def test_egress_requires_explicit_approval(self):
-        with patch.dict(
-            os.environ,
-            {
-                "AI_DATA_EGRESS_APPROVED": "false",
-                "OPENAI_API_KEY": "synthetic",
-                "REVIEW_MODEL": "synthetic",
-            },
-        ), patch.object(review_diff.urllib.request, "urlopen") as request:
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "AI_DATA_EGRESS_APPROVED": "false",
+                    "OPENAI_API_KEY": "synthetic",
+                    "REVIEW_MODEL": "synthetic",
+                },
+            ),
+            patch.object(review_diff.urllib.request, "urlopen") as request,
+        ):
             with self.assertRaisesRegex(RuntimeError, "egress"):
                 review_diff.request_model("instruction", "sensitive diff", {})
             request.assert_not_called()

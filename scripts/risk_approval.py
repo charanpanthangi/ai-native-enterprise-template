@@ -122,7 +122,9 @@ def evaluate(pr, files, reviews, config, codeowners, elevated=False):
 
     _, security = owners(config)
     if codeowners != codeowners_text(config):
-        raise ValueError("Trusted CODEOWNERS missing or out of sync with configured owners")
+        raise ValueError(
+            "Trusted CODEOWNERS missing or out of sync with configured owners"
+        )
     if label not in labels:
         raise ValueError("High-risk label is required")
 
@@ -176,7 +178,9 @@ def check_remote(repo, number, config):
     base = pr["base"]["sha"]
     if not all(re.fullmatch(r"[a-f0-9]{40}", sha) for sha in (head, base)):
         raise ValueError("Invalid commit SHA")
-    post_status(repo, head, "pending", "Checking trusted risk policy and human approval")
+    post_status(
+        repo, head, "pending", "Checking trusted risk policy and human approval"
+    )
     try:
         local = subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True

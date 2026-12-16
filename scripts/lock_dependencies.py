@@ -45,7 +45,8 @@ def require_node_lock(folder):
             raise ValueError(f"npm manifest/lock mismatch: {group}")
     for name, spec in packages.items():
         if name and not (
-            spec.get("version") and spec.get("resolved", "").startswith("https://")
+            spec.get("version")
+            and spec.get("resolved", "").startswith("https://")
             and re.fullmatch(r"sha512-[A-Za-z0-9+/]+={0,2}", spec.get("integrity", ""))
         ):
             raise ValueError(f"Missing immutable npm artifact integrity: {name}")
@@ -79,7 +80,9 @@ def check_all():
                     raise ValueError(f"Lock input drift: {path.name}")
                 require_python_lock(path)
     node_manifest = json.loads((NODE_DIR / "package.json").read_text())
-    if node_manifest.get("devDependencies") != dict(p.rsplit("@", 1) for p in tools["node"]):
+    if node_manifest.get("devDependencies") != dict(
+        p.rsplit("@", 1) for p in tools["node"]
+    ):
         raise ValueError("Node tool manifest drift")
     require_node_lock(NODE_DIR)
     for name in ("javascript", "typescript"):
@@ -87,7 +90,9 @@ def check_all():
     for path in [*ROOT.glob("starters/*/Dockerfile"), ROOT / "Dockerfile"]:
         if path.is_file():
             for line in path.read_text().splitlines():
-                if line.startswith("FROM ") and not re.search(r"@sha256:[a-f0-9]{64}(?:\s|$)", line):
+                if line.startswith("FROM ") and not re.search(
+                    r"@sha256:[a-f0-9]{64}(?:\s|$)", line
+                ):
                     raise ValueError(f"Mutable base image in {path}")
     dev = json.loads((ROOT / ".devcontainer/devcontainer.json").read_text())
     if not re.search(r"@sha256:[a-f0-9]{64}$", dev["image"]):
@@ -119,15 +124,37 @@ def generate():
     require_uv_version()
     for source in sorted(LOCK_DIR.glob("*.in")):
         subprocess.run(
-            ["uv", "pip", "compile", str(source), "--python-version", "3.12",
-             "--python-platform", "x86_64-unknown-linux-gnu", "--generate-hashes",
-             "--only-binary", ":all:",
-             "--output-file", str(source.with_suffix(".txt"))],
-            cwd=ROOT, check=True, timeout=1200,
+            [
+                "uv",
+                "pip",
+                "compile",
+                str(source),
+                "--python-version",
+                "3.12",
+                "--python-platform",
+                "x86_64-unknown-linux-gnu",
+                "--generate-hashes",
+                "--only-binary",
+                ":all:",
+                "--output-file",
+                str(source.with_suffix(".txt")),
+            ],
+            cwd=ROOT,
+            check=True,
+            timeout=1200,
         )
     subprocess.run(
-        ["npm", "install", "--package-lock-only", "--ignore-scripts", "--no-audit", "--no-fund"],
-        cwd=NODE_DIR, check=True, timeout=1200,
+        [
+            "npm",
+            "install",
+            "--package-lock-only",
+            "--ignore-scripts",
+            "--no-audit",
+            "--no-fund",
+        ],
+        cwd=NODE_DIR,
+        check=True,
+        timeout=1200,
     )
     check_all()
 
@@ -140,7 +167,9 @@ def main():
         generate()
     else:
         check_all()
-    print("Dependency and image pin structure checked; package installation verifies artifact hashes.")
+    print(
+        "Dependency and image pin structure checked; package installation verifies artifact hashes."
+    )
 
 
 if __name__ == "__main__":

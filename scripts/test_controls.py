@@ -42,7 +42,9 @@ def commit(root):
 
 class Controls(unittest.TestCase):
     def setUp(self):
-        fixture = json.loads((R / "evals/fixtures/neutral-starter-risk.json").read_text())
+        fixture = json.loads(
+            (R / "evals/fixtures/neutral-starter-risk.json").read_text()
+        )
         patcher = patch.object(risk_policy, "read_inventory", return_value=fixture)
         patcher.start()
         self.addCleanup(patcher.stop)
@@ -92,16 +94,22 @@ class Controls(unittest.TestCase):
         self.assertTrue(rev.gate(good))
         self.assertFalse(rev.gate({**good, "coverage_complete": False}))
         self.assertFalse(rev.gate({**good, "limitations": ["missing context"]}))
-        self.assertFalse(rev.gate({
-            **good,
-            "findings": [{
-                "severity": "high",
-                "file": "x",
-                "line": 1,
-                "message": "bug",
-                "recommendation": "fix",
-            }],
-        }))
+        self.assertFalse(
+            rev.gate(
+                {
+                    **good,
+                    "findings": [
+                        {
+                            "severity": "high",
+                            "file": "x",
+                            "line": 1,
+                            "message": "bug",
+                            "recommendation": "fix",
+                        }
+                    ],
+                }
+            )
+        )
         self.assertFalse(rev.gate({**good, "findings": [{}]}))
 
     def test_risk_classifier(self):
@@ -119,15 +127,19 @@ class Controls(unittest.TestCase):
             (root / "code.py").write_text("a")
             base = commit(root)
             (root / "code.py").write_text("b")
-            (root / "docs/iterations/abc.json").write_text(json.dumps({"kind": "manual"}))
+            (root / "docs/iterations/abc.json").write_text(
+                json.dumps({"kind": "manual"})
+            )
             head = commit(root)
-            event = {"pull_request": {
-                "number": 1,
-                "base": {"sha": base},
-                "head": {"sha": head},
-                "title": "fix: change behavior",
-                "body": "REQ-X\nSemantic risk: standard\nSemantic rationale: No trust boundary changes in this fixture.",
-            }}
+            event = {
+                "pull_request": {
+                    "number": 1,
+                    "base": {"sha": base},
+                    "head": {"sha": head},
+                    "title": "fix: change behavior",
+                    "body": "REQ-X\nSemantic risk: standard\nSemantic rationale: No trust boundary changes in this fixture.",
+                }
+            }
             with patch.object(pr, "R", root):
                 self.assertEqual(pr.check(event)["risk"], "standard")
                 event["pull_request"]["body"] = "REQ-WRONG"
@@ -148,11 +160,15 @@ class Controls(unittest.TestCase):
                 "transcript_path": "/must/not/read",
                 "last_assistant_message": "private message",
             }
-            with patch.object(
-                it,
-                "R",
-                root,
-            ), patch.object(it, "D", dest), patch.object(ac, "R", root):
+            with (
+                patch.object(
+                    it,
+                    "R",
+                    root,
+                ),
+                patch.object(it, "D", dest),
+                patch.object(ac, "R", root),
+            ):
                 self.assertIsNone(ac.checkpoint(payload))
                 payload["hook_event_name"] = "Stop"
                 self.assertIsNone(ac.checkpoint(payload))
@@ -163,7 +179,7 @@ class Controls(unittest.TestCase):
                 data = f.read_text()
                 self.assertNotIn("private message", data)
                 self.assertNotIn("sensitive-session-id", data)
-                self.assertIn(hashlib.sha256(b'sensitive-session-id').hexdigest(), data)
+                self.assertIn(hashlib.sha256(b"sensitive-session-id").hexdigest(), data)
 
     def test_iteration_ids_unique(self):
         with tempfile.TemporaryDirectory() as d:
@@ -171,11 +187,14 @@ class Controls(unittest.TestCase):
             init(root)
             (root / "file").write_text("a")
             commit(root)
-            with patch.object(
-                it,
-                "R",
-                root,
-            ), patch.object(it, "D", root / "docs/iterations"):
+            with (
+                patch.object(
+                    it,
+                    "R",
+                    root,
+                ),
+                patch.object(it, "D", root / "docs/iterations"),
+            ):
                 a = it.record("REQ-X", "summary")
                 b = it.record("REQ-X", "summary")
                 self.assertNotEqual(a, b)
@@ -196,31 +215,51 @@ class Controls(unittest.TestCase):
             (root / ".gitignore").write_text(".evidence/\n")
             (root / ".engineering/starter-initialized").write_text("go\n")
             (root / ".engineering/project-profile.json").write_text('{"profile":"go"}')
-            (root / ".engineering/quality-policy.json").write_text(json.dumps({
-                "required": list(v.GATES),
-                "command_timeout_seconds": 5,
-            }))
+            (root / ".engineering/quality-policy.json").write_text(
+                json.dumps(
+                    {
+                        "required": list(v.GATES),
+                        "command_timeout_seconds": 5,
+                    }
+                )
+            )
             p = root / ".engineering/profiles/go.json"
             p.write_text(json.dumps({"lint": [[sys.executable, "-c", "pass"]]}))
             commit(root)
-            with patch.object(
-                v,
-                "ROOT",
-                root,
-            ), patch.object(sys, "argv", ["validate", "lint"]):
+            with (
+                patch.object(
+                    v,
+                    "ROOT",
+                    root,
+                ),
+                patch.object(sys, "argv", ["validate", "lint"]),
+            ):
                 self.assertEqual(v.main(), 0)
-            data = json.loads(next((root / ".evidence").glob("validation-*.json")).read_text())
+            data = json.loads(
+                next((root / ".evidence").glob("validation-*.json")).read_text()
+            )
             self.assertFalse(data["all_required_gates_passed"])
-            p.write_text(json.dumps({"lint": [[
-                sys.executable,
-                "-c",
-                'open("mutated", "w").write("x")',
-            ]]}))
-            with patch.object(
-                v,
-                "ROOT",
-                root,
-            ), patch.object(sys, "argv", ["validate", "lint"]):
+            p.write_text(
+                json.dumps(
+                    {
+                        "lint": [
+                            [
+                                sys.executable,
+                                "-c",
+                                'open("mutated", "w").write("x")',
+                            ]
+                        ]
+                    }
+                )
+            )
+            with (
+                patch.object(
+                    v,
+                    "ROOT",
+                    root,
+                ),
+                patch.object(sys, "argv", ["validate", "lint"]),
+            ):
                 self.assertEqual(v.main(), 1)
 
 

@@ -57,7 +57,9 @@ def validate_inventory(inventory, *, require_reviewed=False, allow_fixture=False
     if scope not in ("project", "template-test"):
         raise ValueError("Invalid risk inventory scope")
     if require_reviewed and scope == "template-test" and not allow_fixture:
-        raise ValueError("Synthetic template risk fixture cannot authorize a real project")
+        raise ValueError(
+            "Synthetic template risk fixture cannot authorize a real project"
+        )
     status = inventory.get("status")
     if status not in ("pending", "reviewed"):
         raise ValueError("Invalid project risk inventory status")
@@ -79,7 +81,9 @@ def validate_inventory(inventory, *, require_reviewed=False, allow_fixture=False
             raise ValueError(f"Document mapped paths or why not applicable: {name}")
         globs.extend(paths)
     if require_reviewed and status != "reviewed":
-        raise ValueError("Project risk inventory pending; run scripts/configure_risk.py")
+        raise ValueError(
+            "Project risk inventory pending; run scripts/configure_risk.py"
+        )
     if status == "reviewed":
         reviewer = inventory.get("reviewed_by")
         if not isinstance(reviewer, str) or not reviewer.strip():
