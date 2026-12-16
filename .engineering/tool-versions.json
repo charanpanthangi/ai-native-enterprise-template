@@ -13,7 +13,8 @@
     "wheel==0.45.1"
   ],
   "security_python": [
-    "semgrep==1.120.0"
+    "semgrep==1.120.0",
+    "setuptools==80.9.0"
   ],
   "template_python": [
     "copier==9.8.0"
