@@ -76,6 +76,7 @@ def check_all():
                     expected += tools["security_python"]
                 if copier:
                     expected += tools["template_python"]
+                expected = list(dict.fromkeys(expected))
                 if path.with_suffix(".in").read_text().splitlines() != expected:
                     raise ValueError(f"Lock input drift: {path.name}")
                 require_python_lock(path)
