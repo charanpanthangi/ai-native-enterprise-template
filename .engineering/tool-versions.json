@@ -34,10 +34,10 @@
     },
     "trivy": {
       "repo": "aquasecurity/trivy",
-      "version": "0.63.0",
-      "asset": "trivy_0.63.0_Linux-64bit.tar.gz",
-      "sha256": "ea91fa393cfcb802da22832c96e99a4c8a295a8ba8faefd824c7168b7f0a741e",
-      "pin_source": "https://github.com/cashapp/hermit-packages/blob/master/trivy.hcl"
+      "version": "0.77.0",
+      "asset": "trivy_0.77.0_Linux-64bit.tar.gz",
+      "sha256": "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6",
+      "pin_source": "https://github.com/aquasecurity/trivy/releases/tag/v0.77.0"
     },
     "syft": {
       "repo": "anchore/syft",
