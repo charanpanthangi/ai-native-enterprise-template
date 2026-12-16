@@ -1,0 +1,12 @@
+{
+  "id": "20261216-req-template-002-4fe7fd662236",
+  "date": "2026-12-16T06:46:30.329456+00:00",
+  "task": "REQ-TEMPLATE-002",
+  "summary": "Updated Trivy scanner from 0.63.0 to 0.77.0 after the old release URL returned HTTP 404. Verified the new release archive SHA-256 against publisher metadata.",
+  "next": "Validate scanner installation and all five language profiles in GitHub Actions.",
+  "pr": 5,
+  "session_hash": null,
+  "base_commit": "7e89251003dc415a36f8aa90b4e3223e1c011e5b",
+  "kind": "manual",
+  "snapshot": null
+}
